@@ -247,7 +247,7 @@ This provides visibility during large batch jobs while avoiding excessive loggin
 Applications may provide simple callback functions.
 
 ```text
-buildQuery()
+build()
 
 format()
 

@@ -2,7 +2,7 @@ import { Pool } from "pg";
 import QueryStream from "pg-query-stream";
 
 export interface SimpleMap {
-  [key: string]: string | number | boolean | Date
+  [key: string]: string | number | boolean | Date;
 }
 export type DataType =
   | "ObjectId"
@@ -24,14 +24,14 @@ export type DataType =
   | "strings"
   | "dates"
   | "datetimes"
-  | "times"
+  | "times";
 
 export interface Attribute {
-  name?: string
-  column?: string
+  name?: string;
+  column?: string;
 }
 export interface Attributes {
-  [key: string]: Attribute
+  [key: string]: Attribute;
 }
 
 export interface StringMap {
@@ -42,15 +42,14 @@ export interface Statement {
   params?: any[];
 }
 export interface QueryBuilder {
-  buildQuery(ctx?: any): Promise<Statement>;
+  build(ctx?: any): Promise<Statement>;
 }
 export interface Formatter<T> {
   format: (row: T) => string;
 }
 export interface FileWriter {
   write(chunk: string): boolean;
-  flush?(cb?: () => void): void;
-  end?(cb?: () => void): void;
+  end(cb?: () => void): void;
 }
 export class Exporter<T> {
   constructor(
@@ -76,32 +75,32 @@ export class Exporter<T> {
     // await this.pool.connect();
     this.pool.query(query);
     let i = 0;
-    let k = 0;
+    let j = 0;
     if (this.map) {
       for await (const data of query) {
         i++;
-        k++;
+        j++;
         const obj = mapOne<T>(data, this.map);
         const str = this.format(obj);
         this.write(str);
-        if (k >= this.progressSize) {
+        if (j >= this.progressSize) {
           if (this.logInfo) {
             this.logInfo(`Progress: ${i} records processed of file '${this.filename}'`);
           }
-          k = 0;
+          j = 0;
         }
       }
     } else {
       for await (const data of query) {
         i++;
-        k++;
+        j++;
         const str = this.format(data);
         this.write(str);
-        if (k >= this.progressSize) {
+        if (j >= this.progressSize) {
           if (this.logInfo) {
             this.logInfo(`Progress: ${i} records processed of file '${this.filename}'`);
           }
-          k = 0;
+          j = 0;
         }
       }
     }
@@ -129,46 +128,42 @@ export class ExportService<T> {
   }
   map?: StringMap;
   async export(ctx?: any): Promise<number> {
-    const stmt = await this.queryBuilder.buildQuery(ctx);
+    const stmt = await this.queryBuilder.build(ctx);
     const query = new QueryStream(stmt.query, stmt.params);
     // await this.pool.connect();
     this.pool.query(query);
     let i = 0;
-    let k = 0;
+    let j = 0;
     if (this.map) {
       for await (const data of query) {
         i++;
-        k++;
+        j++;
         const obj = mapOne<T>(data, this.map);
         const str = this.formatter.format(obj);
         this.writer.write(str);
-        if (k >= this.progressSize) {
+        if (j >= this.progressSize) {
           if (this.logInfo) {
             this.logInfo(`Progress: ${i} records processed of file '${this.filename}'`);
           }
-          k = 0;
+          j = 0;
         }
       }
     } else {
       for await (const data of query) {
         i++;
-        k++;
+        j++;
         const str = this.formatter.format(data);
         this.writer.write(str);
-        if (k >= this.progressSize) {
+        if (j >= this.progressSize) {
           if (this.logInfo) {
             this.logInfo(`Progress: ${i} records processed of file '${this.filename}'`);
           }
-          k = 0;
+          j = 0;
         }
       }
     }
     // this.pool.end();
-    if (this.writer.end) {
-      this.writer.end();
-    } else if (this.writer.flush) {
-      this.writer.flush();
-    }
+    this.writer.end();
     return i;
   }
 }
@@ -193,14 +188,14 @@ export function mapOne<T>(results: any, m?: StringMap): T {
   }
   return obj2;
 }
-export function buildMap(attrs: Attributes): StringMap|undefined {
+export function buildMap(attrs: Attributes): StringMap | undefined {
   const mp: StringMap = {};
   const ks = Object.keys(attrs);
   let isMap = false;
   for (const k of ks) {
     const attr = attrs[k];
     attr.name = k;
-    const field = (attr.column ? attr.column : k);
+    const field = attr.column ? attr.column : k;
     const s = field.toLowerCase();
     if (s !== k) {
       mp[s] = k;
@@ -221,7 +216,7 @@ export function select(table: string, attrs: Attributes): string {
   for (const k of ks) {
     const attr = attrs[k];
     attr.name = k;
-    const field = (attr.column ? attr.column : k);
+    const field = attr.column ? attr.column : k;
     const s = field.toLowerCase();
     cols.push(s);
   }
