@@ -32,7 +32,7 @@ Both `Exporter<T>` and `ExportService<T>` follow the same flow:
 
 ```mermaid
 flowchart TD
-    A[Application calls export(ctx)] --> B[Build SQL Statement]
+    A["Application calls export(ctx)"] --> B[Build SQL Statement]
     B --> C[Create QueryStream]
     C --> D[Submit stream query to pg.Pool]
     D --> E[Read rows with for-await]
